@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}زمان‌های آزاد — دکتر {{ doctor.user.full_name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'doctors' %}">بازگشت به فهرست پزشکان</a>
+
+<section class="doctor-head">
+    <h2>دکتر {{ doctor.user.full_name }}</h2>
+    <p class="muted">
+        تخصص: {{ doctor.specialty.title }} |
+        هزینه ویزیت: {{ doctor.visit_fee|fa_digits }} تومان |
+        مدت هر نوبت: {{ doctor.slot_duration|fa_digits }} دقیقه
+    </p>
+    {% if doctor.bio %}<p>{{ doctor.bio }}</p>{% endif %}
+</section>
+
+<h3>بازه‌های زمانی آزاد</h3>
+{% if slots %}
+    <table class="table">
+        <thead>
+        <tr>
+            <th>روز</th>
+            <th>تاریخ</th>
+            <th>ساعت شروع</th>
+            <th>ساعت پایان</th>
+            <th>رزرو نوبت</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for slot in slots %}
+            <tr>
+                <td>{{ slot.start_at|jweekday }}</td>
+                <td>{{ slot.start_at|jdate }}</td>
+                <td>{{ slot.start_at|jtime }}</td>
+                <td>{{ slot.end_at|jtime }}</td>
+                <td>
+                    {% if user.is_authenticated and user.is_patient %}
+                        <form method="post" action="{% url 'book_slot' slot.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-small btn-primary" type="submit">ثبت نوبت</button>
+                        </form>
+                    {% elif user.is_authenticated %}
+                        <span class="muted">فقط حساب بیمار می‌تواند رزرو کند</span>
+                    {% else %}
+                        <a class="btn btn-small" href="{% url 'login' %}">برای رزرو وارد شوید</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="empty">در حال حاضر بازه زمانی آزادی برای این پزشک ثبت نشده است.</p>
+{% endif %}
+{% endblock %}

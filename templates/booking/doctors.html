@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}فهرست پزشکان — سامانه نوبت‌دهی پزشک{% endblock %}
+{% block content %}
+<h2>فهرست پزشکان</h2>
+
+<form class="filters" method="get">
+    <div class="field">
+        <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+        {{ form.q }}
+    </div>
+    <div class="field">
+        <label for="{{ form.specialty.id_for_label }}">{{ form.specialty.label }}</label>
+        {{ form.specialty }}
+    </div>
+    <button class="btn btn-primary" type="submit">جست‌وجو</button>
+    <a class="btn btn-ghost" href="{% url 'doctors' %}">حذف فیلترها</a>
+</form>
+
+{% if doctors %}
+    <table class="table">
+        <thead>
+        <tr>
+            <th>نام پزشک</th>
+            <th>تخصص</th>
+            <th>هزینه ویزیت (تومان)</th>
+            <th>بازه‌های آزاد</th>
+            <th>عملیات</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for doctor in doctors %}
+            <tr>
+                <td>دکتر {{ doctor.user.full_name }}</td>
+                <td>{{ doctor.specialty.title }}</td>
+                <td>{{ doctor.visit_fee|fa_digits }}</td>
+                <td>{{ doctor.free_count|fa_digits }}</td>
+                <td><a class="btn btn-small" href="{% url 'doctor_detail' doctor.pk %}">مشاهده زمان‌های آزاد</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="empty">پزشکی با این مشخصات پیدا نشد.</p>
+{% endif %}
+{% endblock %}

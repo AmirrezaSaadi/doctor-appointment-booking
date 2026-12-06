@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}سامانه نوبت‌دهی پزشک{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark">ن</span>
+            <span>سامانه نوبت‌دهی پزشک</span>
+        </a>
+        <nav class="nav">
+            <a href="{% url 'home' %}">خانه</a>
+            <a href="{% url 'doctors' %}">فهرست پزشکان</a>
+            {% if user.is_authenticated and user.is_patient %}
+                <a href="{% url 'my_appointments' %}">نوبت‌های من</a>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <span class="nav-user">{{ user }}</span>
+                <a class="nav-cta" href="{% url 'logout' %}">خروج</a>
+            {% else %}
+                <a href="{% url 'login' %}">ورود</a>
+                <a class="nav-cta" href="{% url 'register' %}">ثبت‌نام</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <span>سامانه نوبت‌دهی پزشک — اجرای اسپرینت اول (Sprint 1) — پروژه درس مهندسی نرم‌افزار</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}نوبت‌های من — سامانه نوبت‌دهی پزشک{% endblock %}
+{% block content %}
+<h2>نوبت‌های من</h2>
+
+<h3>نوبت‌های آینده</h3>
+{% if upcoming %}
+    <table class="table">
+        <thead>
+        <tr>
+            <th>پزشک</th>
+            <th>تخصص</th>
+            <th>تاریخ و ساعت</th>
+            <th>وضعیت</th>
+            <th>لغو نوبت</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for appointment in upcoming %}
+            <tr>
+                <td>دکتر {{ appointment.doctor.user.full_name }}</td>
+                <td>{{ appointment.doctor.specialty.title }}</td>
+                <td>{{ appointment.slot.start_at|jdatetime_long }}</td>
+                <td><span class="badge badge-ok">{{ appointment.get_status_display }}</span></td>
+                <td>
+                    <form method="post" action="{% url 'cancel_appointment' appointment.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-small btn-danger" type="submit">لغو نوبت</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="empty">در حال حاضر نوبت آینده‌ای ثبت نشده است.</p>
+{% endif %}
+
+<h3>نوبت‌های گذشته و لغو‌شده</h3>
+{% if past %}
+    <table class="table">
+        <thead>
+        <tr>
+            <th>پزشک</th>
+            <th>تخصص</th>
+            <th>تاریخ و ساعت</th>
+            <th>وضعیت</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for appointment in past %}
+            <tr>
+                <td>دکتر {{ appointment.doctor.user.full_name }}</td>
+                <td>{{ appointment.doctor.specialty.title }}</td>
+                <td>{{ appointment.slot.start_at|jdatetime_long }}</td>
+                <td>
+                    {% if appointment.status == 'cancelled' %}
+                        <span class="badge badge-off">{{ appointment.get_status_display }}</span>
+                    {% else %}
+                        <span class="badge">{{ appointment.get_status_display }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="empty">سابقه نوبتی وجود ندارد.</p>
+{% endif %}
+{% endblock %}
